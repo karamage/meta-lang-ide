@@ -285,6 +285,8 @@ test.describe("on a phone", () => {
 
 for (const scheme of ["light", "dark"] as const) {
   test(`has no accessibility violations (${scheme})`, async ({ page }) => {
+    // Eight full-page scans take a while on a small CI machine.
+    test.slow();
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/");
     const scan = async (where: string) => {

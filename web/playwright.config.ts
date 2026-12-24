@@ -6,7 +6,7 @@ export default defineConfig({
   expect: { timeout: 6_000 },
   fullyParallel: true,
   // Every page runs its own model checker; more workers than this only fight for cores.
-  workers: 4,
+  workers: process.env.CI ? 2 : 4,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: "http://localhost:4173/", locale: "en-US", trace: "retain-on-failure" },
