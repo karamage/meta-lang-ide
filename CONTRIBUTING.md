@@ -24,7 +24,7 @@ cargo test --workspace
 cd web
 npm test               # model layer, against the real WebAssembly
 npm run build
-npx playwright install chromium-headless-shell
+npx playwright install chromium-headless-shell firefox webkit
 npm run e2e            # the built app, including accessibility scans
 ```
 

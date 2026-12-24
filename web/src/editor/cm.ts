@@ -21,7 +21,7 @@ const states = new Map<string, { state: EditorState; top: number }>();
 let path = "";
 let version = 0;
 /** Changes made after a given version, for mapping older offsets forward. */
-let log: { version: number; changes: ChangeSet }[] = [];
+let log: { path: string; version: number; changes: ChangeSet }[] = [];
 
 export interface Hooks {
   changed(path: string, text: string): void;
@@ -82,7 +82,8 @@ function extensions(p: string): Extension {
     EditorView.updateListener.of((u) => {
       if (!u.docChanged) return;
       version++;
-      log.push({ version, changes: u.changes });
+      log.push({ path, version, changes: u.changes });
+      if (log.length > 2000) log = log.slice(-1000);
       hooks.changed(path, u.state.doc.toString());
     }),
   ];
@@ -132,6 +133,7 @@ export function mount(parent: HTMLElement, h: Hooks) {
 
 export function reset() {
   states.clear();
+  log = [];
   path = "";
 }
 
@@ -144,7 +146,8 @@ export function open(p: string) {
   const same = known?.state.doc.toString() === text;
   view.setState(same ? known!.state : EditorState.create({ doc: text, extensions: extensions(p) }));
   view.scrollDOM.scrollTop = same ? known!.top : 0;
-  log = [];
+  // A buffer rebuilt from text shares no history with the old one.
+  if (!same) log = log.filter((l) => l.path !== p);
   version++;
 }
 
@@ -155,17 +158,13 @@ export function mapSpan(s: Pos, since: number): Pos {
   let [a, b] = s;
   const point = a === b;
   for (const l of log) {
-    if (l.version <= since) continue;
+    if (l.path !== path || l.version <= since) continue;
     if (Math.max(a, b) > l.changes.length) return s;
     a = l.changes.mapPos(a, point ? 1 : -1);
     b = l.changes.mapPos(b, 1);
   }
   return [a, Math.max(a, b)];
 }
-export const forget = (upTo: number) => {
-  log = log.filter((l) => l.version > upTo);
-};
-
 /** Apply edits exactly as given, so later offsets map precisely. */
 export function apply(edits: { from: number; to: number; insert: string }[]) {
   view?.dispatch({ changes: edits, userEvent: "input.structure" });

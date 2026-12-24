@@ -24,7 +24,7 @@ const ja = {
   "Type an expression that uses this spec": "この仕様を使った式を入力", "Results use the same evaluator as the prover.": "証明と同じ評価器で計算します。",
   "Fix the errors to export": "書き出すにはエラーを直してください",
   "Examples": "サンプル", "Recent": "最近の仕様", "Start": "開始", "New spec": "新しい仕様", "Open folder": "フォルダを開く", "Open files": "ファイルを開く", "Open from GitHub": "GitHub から開く", "Save": "保存", "Saved": "保存しました", "Find the bug": "バグを見つける", "Theme": "テーマ", "Language": "言語", "Keyboard": "キーボード", "Close": "閉じる",
-  "Link copied. It contains the whole project.": "リンクをコピーしました。プロジェクト全体が含まれます。", "This project is too large for a link.": "プロジェクトが大きすぎるためリンクにできません。",
+  "Link copied. It contains the whole project.": "リンクをコピーしました。プロジェクト全体が含まれます。", "The link is in the address bar. It contains the whole project.": "リンクをアドレスバーに表示しました。プロジェクト全体が含まれます。", "This project is too large for a link.": "プロジェクトが大きすぎるためリンクにできません。",
   "Step {0} of {1}": "{0} / {1}", "Next": "次へ", "Solved": "解決", "Hint": "ヒント", "Finish": "完了", "Skip the tour": "ツアーを終了", "Start over": "やり直す",
   "Path of the new file": "新しいファイルのパス", "Create": "作成", "Link to a .meta file": ".meta ファイルの URL", "Search commands, files and declarations": "コマンド・ファイル・宣言を検索", "Nothing found": "見つかりません",
   "Your browser cannot open folders. Pick the files instead.": "このブラウザはフォルダを開けません。ファイルを選択してください。", "Delete {0}?": "{0} を削除しますか?", "Editor": "エディタ", "Format": "整形", "Rename to": "新しい名前", "{0} states": "{0} 状態", "in {0} ms": "{0} ms",

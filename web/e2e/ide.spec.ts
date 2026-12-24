@@ -73,6 +73,18 @@ test("fast typing is never overwritten by a slower analysis", async ({ page }) =
   await expect(law).not.toHaveValue(/4 \+ 5$/);
 });
 
+test("typing through a table lands in the right cells", async ({ page }) => {
+  await openWith(page, { "t.meta": spec("tour/1-shipping.meta") });
+  await structure(page).getByLabel("fee, row 1").focus();
+  for (const n of [11, 222, 3333, 44, 5, 66]) {
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type(String(n), { delay: 8 });
+    await page.keyboard.press("Enter");
+  }
+  await expect.poll(async () => (await source(page)).match(/-> \| \d+/g)).toEqual(["-> | 11", "-> | 222", "-> | 3333", "-> | 44", "-> | 5", "-> | 66"]);
+  expect((await source(page)).replace(/-> \| \d+ *\|/g, "")).toBe(spec("tour/1-shipping.meta").replace(/-> \| \d+ *\|/g, ""));
+});
+
 test("structure and text share one document and one undo history", async ({ page }) => {
   await openWith(page, ESCROW);
   const cell = structure(page).getByLabel("amount, row 1");
@@ -168,17 +180,26 @@ test("the JSON view edits the same spec and keeps comments", async ({ page }) =>
   await expect(page.getByRole("alert")).toContainText("decison");
 });
 
-test("a shared link opens the same project elsewhere", async ({ page, context, browser }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("a shared link opens the same project elsewhere", async ({ page, browser }) => {
+  // Headless browsers disagree about clipboard permissions, so record what is written.
+  await page.addInitScript(() => {
+    navigator.clipboard.write = async ([item]) => {
+      document.documentElement.dataset.copied = await (await item!.getType("text/plain")).text();
+    };
+  });
   await openWith(page, ESCROW);
   await page.getByRole("button", { name: "Share" }).click();
   await expect(page.getByText(/Link copied/)).toBeVisible();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
+  const link = await page.evaluate(() => document.documentElement.dataset.copied!);
   const other = await (await browser.newContext()).newPage();
   await other.goto(link);
   await expect(other.locator(".cm-content")).toContainText("An escrow service");
   await expect(verdict(other)).toContainText("Checked within bounds");
 });
+
+test.describe("GitHub links", () => {
+  // WebKit does not let tests intercept requests on pages with a service worker.
+  test.use({ serviceWorkers: "block" });
 
 test("opening a link keeps the work that was there before", async ({ page }) => {
   await openWith(page, { "mine.meta": "spec mine { law L { true } }\n" });
@@ -205,6 +226,7 @@ test("a spec opens straight from GitHub, includes and all", async ({ page }) => 
   await page.goto("/?gh=o/r/spec/main.meta");
   await expect(verdict(page)).toContainText("Proved");
   await expect(page.getByRole("navigation")).toContainText("t.meta");
+});
 });
 
 test("typing stays responsive while a large machine is being checked", async ({ page }) => {

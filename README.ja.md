@@ -58,7 +58,7 @@ $ meta-data from-json draft.json > draft.meta
 - 仕様に書いたコマンド（`run`、`bind`）は実行しません。手元や CI の [`meta check`](https://github.com/karamage/meta-lang) を使ってください。
 - 20 秒を超える検証は打ち切ります。コマンドライン版にこの制限はありません。
 - 400 状態を超える状態空間は図にしません。1 手ずつ動かすことはできます。
-- 動作確認は Chromium で行っています。Firefox と Safari でも、フォルダへの保存以外は動く想定です。
+- Chromium、Firefox、WebKit で自動テストしています。フォルダへ直接保存できるのは Chromium 系だけです。
 
 ## 開発
 

@@ -33,6 +33,8 @@ export interface State {
   tree: Analysis | undefined;
   /** The text `tree` was computed from. */
   treeText: string;
+  /** The editor version `tree` was computed from; spans mean nothing without it. */
+  treeVersion: number;
   check: CheckResult | undefined;
   engine: "loading" | "ready" | "failed";
   engineError: string | undefined;
@@ -86,6 +88,7 @@ let state: State = {
   live: undefined,
   tree: undefined,
   treeText: "",
+  treeVersion: 0,
   check: undefined,
   engine: "loading",
   engineError: undefined,

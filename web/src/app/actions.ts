@@ -16,13 +16,15 @@ export function showDecl(d: Decl) {
 }
 
 export async function share(t: T) {
-  const link = await shareLink();
-  if (!link) return toast(t("This project is too large for a link."), true);
-  try {
-    await navigator.clipboard.writeText(link);
-    toast(t("Link copied. It contains the whole project."));
-  } catch {
-    // No clipboard permission: the address bar is the next best place.
-    history.replaceState(null, "", link);
-  }
+  const link = shareLink();
+  // Safari only allows copying during the click itself, so hand it the promise
+  // right away instead of waiting for the link first.
+  const copied = navigator.clipboard
+    ?.write([new ClipboardItem({ "text/plain": link.then((l) => new Blob([l ?? ""], { type: "text/plain" })) })])
+    .then(() => true, () => false);
+  const url = await link;
+  if (!url) return toast(t("This project is too large for a link."), true);
+  if (await copied) return toast(t("Link copied. It contains the whole project."));
+  history.replaceState(null, "", url);
+  toast(t("The link is in the address bar. It contains the whole project."));
 }

@@ -73,7 +73,7 @@ Your files stay in the browser. The only network requests are for the IDE itself
 - Commands in a spec (`run`, `bind`) are never executed. Use [`meta check`](https://github.com/karamage/meta-lang) for those, on your machine or in CI.
 - A check that takes longer than 20 seconds is stopped. The command line has no such limit.
 - State spaces above 400 states have no drawing. You can still step through them.
-- Tested in Chromium. Firefox and Safari should work, except for saving to a folder.
+- Tested in Chromium, Firefox and WebKit. Only Chromium browsers can save to a folder in place.
 
 ## Keyboard
 

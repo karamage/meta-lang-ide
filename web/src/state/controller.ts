@@ -9,10 +9,6 @@ import { get, isMeta, keepProject, narrow, type Project, remember, saved, set, t
 import wasmUrl from "../engine/core.wasm?url";
 
 let engine: Engine | undefined;
-/** Editor version the current `tree` was computed from. */
-let analysed = 0;
-/** ...and that text, which is what every span in the tree refers to. */
-let analysedText = "";
 let timer: ReturnType<typeof setTimeout>;
 let round = 0;
 /** The project restored at start, which replaces nothing. */
@@ -119,12 +115,7 @@ export async function analyse() {
     await engine.sync(files);
     const live = await engine.call<Analysis>("analyze", { path: spec });
     if (mine !== round) return;
-    if (live.syntax) {
-      analysed = seen.path === spec ? seen.version : cm.current().version;
-      analysedText = files[spec] ?? "";
-      cm.forget(analysed);
-    }
-    set({ live, ...(live.syntax ? { tree: live, treeText: analysedText } : {}) });
+    set({ live, ...(live.syntax ? { tree: live, treeText: files[spec] ?? "", treeVersion: seen.version } : {}) });
     if (get().active === spec) cm.showDiagnostics(live.diagnostics);
     followProof(live);
     await checkRepository(live, mine);
@@ -185,7 +176,7 @@ function noteLesson() {
 
 // ---- editing ---------------------------------------------------------------
 
-const here = (s: Pos): Pos => cm.mapSpan(s, analysed);
+const here = (s: Pos, version = get().treeVersion): Pos => cm.mapSpan(s, version);
 
 /** Bring the spec's text into the buffer so structural edits have a target. */
 function focusSpec() {
@@ -200,7 +191,7 @@ function focusSpec() {
 export async function edit(make: (text: string) => Edit[], tidy = true) {
   focusSpec();
   const before = cm.current();
-  const edits = make(analysedText).map((e) => {
+  const edits = make(get().treeText).map((e) => {
     const [from, to] = here([e.from, e.to]);
     return { ...e, from, to };
   });
@@ -215,17 +206,26 @@ export async function edit(make: (text: string) => Edit[], tidy = true) {
   if (cm.current().version === before.version) cm.setText(out);
 }
 
-export function setLeaf(s: Pos, text: string) {
-  void edit(() => [{ from: s[0], to: s[1], insert: text }], false);
+/** Replace one leaf. `version` is the tree the span came from, which may be older than the current one. */
+export function setLeaf(s: Pos, version: number, text: string) {
+  focusSpec();
+  const [from, to] = here(s, version);
+  cm.apply([{ from, to, insert: text }]);
 }
 
+/** Why `text` is not a complete fragment, or `null` when it is. */
 export async function validate(kind: string, text: string): Promise<string | null> {
-  if (!engine) return null;
-  try {
-    return await engine.call<string | null>("fragment", { kind, text });
-  } catch {
-    return null;
+  if (!engine) return "the engine is still loading";
+  // A newer analysis restarts the engine and drops this question; ask again.
+  // Never take silence for a yes, or a half-typed fragment ends up in the file.
+  for (let i = 0; i < 20; i++) {
+    try {
+      return await engine.call<string | null>("fragment", { kind, text });
+    } catch (e) {
+      if (!(e instanceof Interrupted)) return (e as Error).message;
+    }
   }
+  return "the engine is busy";
 }
 
 export function renameSymbol(from: string, to: string): string | undefined {

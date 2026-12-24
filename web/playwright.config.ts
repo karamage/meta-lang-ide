@@ -10,5 +10,10 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: "http://localhost:4173/", locale: "en-US", trace: "retain-on-failure" },
+  projects: [
+    { name: "chromium" },
+    { name: "firefox", use: { browserName: "firefox" } },
+    { name: "webkit", use: { browserName: "webkit" } },
+  ],
   webServer: { command: "npm run preview", url: "http://localhost:4173/", reuseExistingServer: !process.env.CI },
 });

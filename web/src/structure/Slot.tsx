@@ -4,7 +4,7 @@ import { redoEdit, undoEdit } from "../editor/cm";
 import type { Leaf } from "../engine/types";
 import { KEYWORDS, quote } from "../model/edits";
 import { peek, renameSymbol, setLeaf, validate } from "../state/controller";
-import { get, toast } from "../state/store";
+import { get, toast, useApp } from "../state/store";
 
 export type SlotKind = "expr" | "type" | "cell" | "formula" | "ident" | "step" | "quant" | "expect" | "globs" | "value" | "decl" | "prose";
 
@@ -60,6 +60,10 @@ export function Slot({ leaf, kind, label, scope = [], className = "", onCommit, 
   const sent = useRef<string[]>([]);
   const known = useRef(leaf.v);
   const check = useRef(0);
+  const version = useApp((s) => s.treeVersion);
+  // Validation takes a moment. Where to write is decided afterwards, from the latest render.
+  const place = useRef({ s: leaf.s, version });
+  place.current = { s: leaf.s, version };
   const id = useId();
 
   // Follow the source when it changes elsewhere (text view, undo, rename), but
@@ -81,7 +85,7 @@ export function Slot({ leaf, kind, label, scope = [], className = "", onCommit, 
     sent.current.push(text);
     setError(null);
     if (onCommit) onCommit(text);
-    else setLeaf(leaf.s, kind === "prose" ? quote(text) : text);
+    else setLeaf(place.current.s, place.current.version, kind === "prose" ? quote(text) : text);
   };
 
   const change = async (text: string) => {

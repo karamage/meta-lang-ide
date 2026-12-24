@@ -51,7 +51,8 @@ export class Engine {
     };
     w.postMessage({ module: this.module });
     this.worker = w;
-    if (Object.keys(this.files).length) void this.send({ op: "sync", files: this.files });
+    // Another restart may drop this; that boot sends the files again.
+    if (Object.keys(this.files).length) this.send({ op: "sync", files: this.files }).catch(() => {});
   }
 
   private restart(why: string) {
