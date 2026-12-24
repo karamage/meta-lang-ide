@@ -49,6 +49,14 @@ export class Engine {
       } else if (error !== undefined) job.reject(new EngineError(error));
       else job.resolve(ok);
     };
+    // Fires when the script itself cannot be loaded; nothing would ever answer.
+    w.onerror = () => {
+      for (const j of this.jobs.values()) {
+        clearTimeout(j.timer);
+        j.reject(new EngineError("the prover could not be loaded; reload the page"));
+      }
+      this.jobs.clear();
+    };
     w.postMessage({ module: this.module });
     this.worker = w;
     // Another restart may drop this; that boot sends the files again.

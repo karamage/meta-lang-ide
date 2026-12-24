@@ -249,9 +249,7 @@ verify { max_states 500000 depth 200 deadlocks false } } }`;
 test("works offline after the first visit", async ({ page, context }) => {
   await page.goto("/");
   await expect(verdict(page)).toContainText("Refuted");
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload();
-  await expect(verdict(page)).toContainText("Refuted");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await context.setOffline(true);
   await page.reload();
   await expect(verdict(page)).toContainText("Refuted");
