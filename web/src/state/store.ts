@@ -31,6 +31,8 @@ export interface State {
   live: Analysis | undefined;
   /** Latest answer that parsed; the structure view draws this. */
   tree: Analysis | undefined;
+  /** The text `tree` was computed from. */
+  treeText: string;
   check: CheckResult | undefined;
   engine: "loading" | "ready" | "failed";
   engineError: string | undefined;
@@ -83,6 +85,7 @@ let state: State = {
   active: "",
   live: undefined,
   tree: undefined,
+  treeText: "",
   check: undefined,
   engine: "loading",
   engineError: undefined,

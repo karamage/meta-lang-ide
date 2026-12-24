@@ -124,7 +124,7 @@ export async function analyse() {
       analysedText = files[spec] ?? "";
       cm.forget(analysed);
     }
-    set({ live, tree: live.syntax ? live : get().tree });
+    set({ live, ...(live.syntax ? { tree: live, treeText: analysedText } : {}) });
     if (get().active === spec) cm.showDiagnostics(live.diagnostics);
     followProof(live);
     await checkRepository(live, mine);

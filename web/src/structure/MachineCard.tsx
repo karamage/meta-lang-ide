@@ -303,7 +303,7 @@ export function MachineBody({ m }: { m: Machine }) {
           <h3>{t("Search limits")}</h3>
           <div className="limits">
             {Object.entries(m.verify).filter(([k]) => k !== "span").map(([k, v]) => (
-              <span className="tag" key={k}>{k} <Slot leaf={v as Leaf} kind="expr" label={k} scope={["true", "false"]} /></span>
+              <span className="tag" key={k}>{k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)} <Slot leaf={v as Leaf} kind="expr" label={k} scope={["true", "false"]} /></span>
             ))}
           </div>
         </section>

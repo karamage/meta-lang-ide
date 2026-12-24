@@ -192,7 +192,7 @@ function Signature({ params }: { params: Field[] }) {
 
 function Body({ d }: { d: Decl }) {
   const t = useT();
-  const source = useApp((s) => s.project.files[s.project.spec] ?? "");
+  const source = useApp((s) => s.treeText);
   switch (d.kind) {
     case "enum":
       return <Names items={d.variants} scope={[]} label={t("variant")} sep="|" />;

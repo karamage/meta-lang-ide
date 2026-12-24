@@ -44,7 +44,7 @@ function Verdict() {
     <button type="button" className={`verdict ${status}`} aria-live="polite" onClick={() => set({ panel: "problems", panelOpen: true })}>
       <Tombstone status={status} size={13} />
       <span>{statusText(t, status)}</span>
-      <span className="dim">{n ? `${t("Problems")}: ${n}` : p?.us ? t("in {0} ms", p.us < 1000 ? "<1" : Math.round(p.us / 1000)) : ""}</span>
+      <span className="dim">{n ? `${t("Problems")}: ${n}` : p?.us && status !== "open" ? t("in {0} ms", p.us < 1000 ? "<1" : Math.round(p.us / 1000)) : ""}</span>
     </button>
   );
 }
@@ -82,11 +82,13 @@ function OutlineItem({ d, parent }: { d: Decl; parent?: Decl }) {
   const check = useApp((s) => s.check);
   const nested = d.kind === "spec" || d.kind === "req" ? d.items : [];
   const name = declName(d)?.v;
+  // Checks have no name, so their own first line tells them apart.
+  const line = useApp((s) => (name ? "" : (s.treeText.slice(...d.span).split("\n")[0] ?? "")));
   return (
     <li>
       <button type="button" onClick={() => showDecl(d)} title={kindLabel(t, d)}>
         <Mark status={declStatus(a, d, check, parent)} size={9} />
-        {name ? <span>{name}</span> : <span className="dim">{kindLabel(t, d)}</span>}
+        {name ? <span>{name}</span> : <span className="dim">{line}</span>}
       </button>
       {nested.length > 0 && <ul>{nested.map((x) => <OutlineItem key={anchor(x)} d={x} parent={d} />)}</ul>}
     </li>

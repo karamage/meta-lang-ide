@@ -152,6 +152,7 @@ main { grid-area: main; display: flex; flex-direction: column; min-width: 0; min
 .card > .body { padding: 2px 14px 14px 34px; display: grid; gap: 10px; }
 .card > footer { padding: 7px 14px 8px 34px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
 .card.plain { background: none; border-color: transparent; }
+.card.plain > header { padding-block: 2px; }
 .card.plain.error, .card.plain.refuted { border-color: var(--red); }
 .card.plain:hover, .card.plain:focus-within { border-color: var(--line); }
 .card.short > header { flex-wrap: wrap; }
