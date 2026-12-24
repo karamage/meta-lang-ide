@@ -88,7 +88,7 @@ Your files stay in the browser. The only network requests are for the IDE itself
 
 ## How it works
 
-The unmodified meta-lang compiler (v0.3.1) is compiled to WebAssembly and runs in a worker with an in-memory file system. That is why includes, repository checks and edit contracts behave as they do on the command line. The download is 1.2 MB compressed.
+The unmodified meta-lang compiler (v0.3.2) is compiled to WebAssembly and runs in a worker with an in-memory file system. That is why includes, repository checks and edit contracts behave as they do on the command line. The download is 1.2 MB compressed.
 
 ```text
 core/   Rust: compiler → JSON for the IDE, and .meta ⇄ meta-spec/v1
