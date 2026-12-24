@@ -16,7 +16,7 @@ name = "meta-data"
 path = "src/main.rs"
 
 [dependencies]
-meta-lang = { git = "https://github.com/karamage/meta-lang", rev = "41d4869d03c74e6ad31776ff90c1c371e89cb69a" }
+meta-lang = { git = "https://github.com/karamage/meta-lang", tag = "v0.3.2" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 schemars = "1"
