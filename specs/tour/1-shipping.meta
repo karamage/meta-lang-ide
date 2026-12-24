@@ -1,0 +1,17 @@
+// Somebody wrote down the shipping policy. One kind of customer was forgotten.
+
+type Plan = Free | Pro | Team
+type Weight = Int where self in 1..=30
+
+spec shipping {
+  decision fee(plan: Plan, kg: Weight, express: Bool) -> Int {
+    doc "Shipping fee in cents."
+    | plan | kg    | express | -> | fee  |
+    | Free | 1..=5 | false   | -> | 500  |
+    | Free | > 5   | false   | -> | 900  |
+    | Free | _     | true    | -> | 1500 |
+    | Pro  | _     | false   | -> | 0    |
+    | Pro  | _     | true    | -> | 700  |
+    | Team | <= 20 | _       | -> | 0    |
+  }
+}

@@ -1,0 +1,14 @@
+[
+  { "id": "missing", "dir": "", "path": "1-shipping.meta", "code": "E0510",
+    "fix": ["| Team | <= 20 | _       | -> | 0    |", "| Team | _ | _ | -> | 0 |"] },
+  { "id": "conflict", "dir": "", "path": "2-refund.meta", "code": "E0511",
+    "fix": ["30..=60", "31..=60"] },
+  { "id": "invariant", "dir": "", "path": "3-coupon.meta", "code": "E0534",
+    "fix": ["require balance + 10 <= 40 and paid > 0", "require spent >= 10"] },
+  { "id": "race", "dir": "", "path": "4-last-seat.meta", "code": "E0534",
+    "fix": ["await seen > 0", "await free > 0"] },
+  { "id": "liveness", "dir": "", "path": "5-stuck.meta", "code": "E0540",
+    "fix": ["    action ship()", "    fair action ship()"] },
+  { "id": "boundary", "dir": "boundary/", "path": "gate.meta", "code": "check",
+    "fix": ["", ""] }
+]

@@ -1,0 +1,40 @@
+// One seat left. The booking code checks the seat, then takes it.
+// Every test passes, because tests run one customer at a time.
+
+spec last-seat {
+  machine Booking {
+    state {
+      free: Int where self in 0..=1,
+      sold: Int where self in 0..=3,
+    }
+
+    init {
+      free: 1,
+      sold: 0,
+    }
+
+    invariant NeverOversold {
+      sold <= 1
+    }
+
+    action book() {
+      var seen: Int = 0
+      require sold < 2
+
+      step look {
+        seen = free
+      }
+
+      step take {
+        await seen > 0
+        free = 0
+        sold = sold + 1
+      }
+    }
+
+    verify {
+      threads 2
+      deadlocks false
+    }
+  }
+}

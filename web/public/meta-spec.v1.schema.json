@@ -1,0 +1,1752 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "meta-spec/v1",
+  "description": "A whole `.meta` file.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `meta-spec/v1`.",
+      "type": "string",
+      "default": "meta-spec/v1"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Decl"
+      }
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "$defs": {
+    "Decl": {
+      "description": "One declaration.",
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "include"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ]
+        },
+        {
+          "description": "A named string, regex or list. `value` is source text.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "let"
+            },
+            "name": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "enum"
+            },
+            "name": {
+              "type": "string"
+            },
+            "symmetric": {
+              "type": "boolean"
+            },
+            "variants": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "variants"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "record"
+            },
+            "name": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "fields"
+          ]
+        },
+        {
+          "description": "`type Cents = Int where self >= 0`",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "alias"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fn"
+            },
+            "name": {
+              "type": "string"
+            },
+            "params": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              }
+            },
+            "returns": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "params",
+            "returns",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "law"
+            },
+            "name": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "doc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "body": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "body"
+          ]
+        },
+        {
+          "description": "The one `spec` block of a file.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "spec"
+            },
+            "name": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decl"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "items"
+          ]
+        },
+        {
+          "description": "`prototype`, `standard` or `critical`",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tier"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "proofExhaustive"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "base"
+            },
+            "ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "protect"
+            },
+            "globs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "globs"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "decision"
+            },
+            "name": {
+              "type": "string"
+            },
+            "params": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              }
+            },
+            "returns": {
+              "type": "string"
+            },
+            "doc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "policy": {
+              "description": "`disjoint` (default) or `first_match`",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "outHeader": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Row"
+              }
+            },
+            "bind": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Bind"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "params",
+            "returns",
+            "rows"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "machine"
+            },
+            "name": {
+              "type": "string"
+            },
+            "doc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Field"
+              }
+            },
+            "init": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Assign"
+              }
+            },
+            "terminal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "invariants": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Named"
+              }
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Property"
+              }
+            },
+            "reachables": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Named"
+              }
+            },
+            "transitions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Named"
+              }
+            },
+            "expects": {
+              "description": "e.g. `prob(status == Done) >= 99%`",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Action"
+              }
+            },
+            "scenarios": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Scenario"
+              }
+            },
+            "verify": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Verify"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bind": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Bind"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "state",
+            "init",
+            "actions"
+          ]
+        },
+        {
+          "description": "An architectural decision record.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "adr"
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "statement": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rejected": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Rejected"
+              }
+            },
+            "governs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "component"
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "doc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parent": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "external": {
+              "type": "boolean"
+            },
+            "internal": {
+              "type": "boolean"
+            },
+            "owns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "packages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "forbids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Forbid"
+              }
+            },
+            "lockSymbols": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LockSymbol"
+              }
+            },
+            "lockLabels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "verifiedBy": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "waive"
+            },
+            "target": {
+              "type": "string"
+            },
+            "scope": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Glob"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "expires": {
+              "description": "`YYYY-MM-DD`",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "target",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "req"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "per": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decl"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "items"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "doc"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "trace"
+            },
+            "globs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "globs"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "file"
+            },
+            "path": {
+              "$ref": "#/$defs/Glob"
+            },
+            "exists": {
+              "type": "boolean"
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "path",
+            "exists"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "files"
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "except": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "must": {
+              "$ref": "#/$defs/FilesRule"
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "include",
+            "must"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "addedLines"
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "except": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "mustNotContain": {
+              "$ref": "#/$defs/Glob"
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "include",
+            "mustNotContain"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "layers"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "layers"
+          ]
+        },
+        {
+          "description": "Rules are source text such as `\".private\" == true`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "json"
+            },
+            "path": {
+              "$ref": "#/$defs/Glob"
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "path",
+            "rules"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "jsonContract"
+            },
+            "path": {
+              "$ref": "#/$defs/Glob"
+            },
+            "at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "each": {
+              "type": "boolean"
+            },
+            "binding": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "ensures": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "path",
+            "binding",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "each"
+            },
+            "template": {
+              "type": "string"
+            },
+            "requires": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "template",
+            "requires"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lockSymbol"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "file": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Glob"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "symbol"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lockLabel"
+            },
+            "label": {
+              "type": "string"
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "label"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "run"
+            },
+            "command": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RunOption"
+              }
+            },
+            "expect": {
+              "description": "e.g. `exit 0`, `stdout contains \"ok\"`",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "command"
+          ]
+        },
+        {
+          "description": "An example table. Cells are source text (`\"text\"`, `0`, `/re/`, `_`).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cases"
+            },
+            "command": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RunOption"
+              }
+            },
+            "header": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "expect": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "command",
+            "header",
+            "rows"
+          ]
+        },
+        {
+          "description": "A property test. Bindings are source text such as `n in int(0, 9)`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "forall"
+            },
+            "bindings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "runs": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "seed": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RunOption"
+              }
+            },
+            "expect": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mods": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mod"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "bindings",
+            "command"
+          ]
+        }
+      ]
+    },
+    "Field": {
+      "description": "`name: Type`, optionally `ephemeral` (lost when a node crashes).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "ephemeral": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "Glob": {
+      "description": "A glob, pattern or path: a plain JSON string is a string literal, and\n`{\"code\": \"...\"}` is meta-lang source (a `/regex/`, a `let` name, a list).",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Row": {
+      "description": "One row of a decision table: a pattern per parameter, then the output expression.",
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "output": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cells",
+        "output"
+      ]
+    },
+    "Bind": {
+      "description": "Conformance binding to a real implementation.",
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "description": "`json` or `cli`",
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RunOption"
+          }
+        },
+        "traces": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steps": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "command"
+      ]
+    },
+    "RunOption": {
+      "oneOf": [
+        {
+          "description": "Working directory",
+          "type": "object",
+          "properties": {
+            "in": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "in"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "e.g. `30s`",
+          "type": "object",
+          "properties": {
+            "timeout": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "timeout"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "env": {
+              "$ref": "#/$defs/Assign"
+            }
+          },
+          "required": [
+            "env"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "stdin": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "stdin"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Assign": {
+      "description": "`name = value` (or `name: value` inside `init`).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "Mod": {
+      "description": "Trailing check modifiers.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "hint"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "advisory": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "advisory"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "per": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "per"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Named": {
+      "description": "A named state predicate: invariant, transition rule or reachable goal.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expr": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "expr"
+      ]
+    },
+    "Property": {
+      "description": "A temporal property over infinite behaviours.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assume": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assume"
+          }
+        },
+        "formula": {
+          "description": "e.g. `status == Funded leads_to status == Released`",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "formula"
+      ]
+    },
+    "Assume": {
+      "description": "A fairness override inside `assume { ... }`.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "fairness": {
+          "description": "`fair`, `strong fair` or `fault`",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "fairness"
+      ]
+    },
+    "Action": {
+      "description": "A transition of a state machine.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fairness": {
+          "description": "empty, `fair`, `strong fair` or `fault`",
+          "type": "string"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Field"
+          },
+          "default": []
+        },
+        "weight": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assign"
+          }
+        },
+        "locals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Local"
+          }
+        },
+        "require": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "default": []
+        },
+        "ensure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "Local": {
+      "description": "A thread-local variable of a multi-step action.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "value"
+      ]
+    },
+    "Step": {
+      "description": "One atomic step. Several steps make the action a thread that others can interleave with.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "choose": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assign"
+          }
+        },
+        "await": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assigns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assign"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "Scenario": {
+      "description": "A named regression scenario; each step is `call a()`, `reject a()` or `expect p`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "steps"
+      ]
+    },
+    "Verify": {
+      "description": "Search limits.",
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "maxStates": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deadlocks": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reachability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "threads": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "crashes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Rejected": {
+      "description": "An alternative that was considered and turned down.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "reason"
+      ]
+    },
+    "Forbid": {
+      "description": "`forbids a, b per ADR reason \"...\"`",
+      "type": "object",
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "per": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "targets"
+      ]
+    },
+    "LockSymbol": {
+      "description": "Pins a declaration's signature in `meta.lock`.",
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Glob"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "symbol"
+      ]
+    },
+    "FilesRule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "contain": {
+              "$ref": "#/$defs/Glob"
+            }
+          },
+          "required": [
+            "contain"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "notContain": {
+              "$ref": "#/$defs/Glob"
+            }
+          },
+          "required": [
+            "notContain"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "maxLines": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "maxLines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "notImport": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Glob"
+              }
+            }
+          },
+          "required": [
+            "notImport"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "acyclicImports": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "acyclicImports"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Path of the index; empty for the default `meta.index`.",
+          "type": "object",
+          "properties": {
+            "indexed": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Glob"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "indexed"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$id": "https://karamage.github.io/meta-lang-ide/meta-spec.v1.schema.json"
+}

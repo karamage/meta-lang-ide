@@ -1,0 +1,48 @@
+// A gift card can be topped up, spent and refunded.
+// Finance has one rule: we never owe more than the customer paid in.
+
+type Amount = Int where self in 0..=60
+
+spec gift-card {
+  machine GiftCard {
+    state {
+      paid: Amount,
+      balance: Amount,
+      spent: Amount,
+    }
+
+    init {
+      paid: 0,
+      balance: 0,
+      spent: 0,
+    }
+
+    invariant NeverOweMoreThanPaid {
+      balance + spent <= paid
+    }
+
+    action top_up(amount: Int where self in [10, 20]) {
+      require paid + amount <= 40
+      step {
+        paid = paid + amount
+        balance = balance + amount
+      }
+    }
+
+    action spend() {
+      require balance >= 10
+      step {
+        balance = balance - 10
+        spent = spent + 10
+      }
+    }
+
+    action refund_purchase() {
+      require balance + 10 <= 40 and paid > 0
+      step {
+        balance = balance + 10
+        spent = if spent >= 10 then spent - 10 else 0
+      }
+    }
+  }
+}

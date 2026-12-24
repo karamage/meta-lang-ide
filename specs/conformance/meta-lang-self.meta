@@ -1,0 +1,228 @@
+// meta-lang gates itself. Every change to this repository, by humans or
+// agents, must pass this spec. CI runs it with `--base origin/main`.
+
+// The CLI's exit-code contract, as a decision table the implementation is
+// held to (see EXIT below).
+type Exit = Int where self in [0, 1, 2]
+
+spec meta-lang {
+  tier standard
+
+  // The end-to-end suites are the acceptance contract for the language.
+  protect "tests/**"
+
+  let rust = "src/**/*.rs"
+  // The prelude and its tests spell out the very patterns we forbid.
+  let pattern_defs = "src/compile/prelude.rs"
+
+  adr ZERO_RUNTIME "Single static Rust binary with zero external runtimes" {
+    statement "Ship meta-lang as one standalone Rust binary with built-in model checker, architecture engine, and Workbench."
+    rationale "Zero-install adoption and millisecond CI runs without requiring JVM, Python, Bazel, or Node.js."
+    reject jvm_tlc_wrapper "Wrapping TLC requires a JVM and breaks zero-setup developer onboarding."
+    reject node_workbench_build "Requiring Node/Vite to build from source slows builds and breaks airgapped environments."
+    governs verify, engine, serve
+  }
+
+  adr LAYERED_COMPILER "Strict downward compiler layers with zero dependency cycles" {
+    statement "Each stage (syntax -> sema -> verify -> ir -> compile -> lock -> engine -> report -> emit -> intel -> serve) may only depend downward."
+    rationale "Keeps parsing, formal verification, and codebase execution testable in isolation and prevents architecture rot."
+    reject shared_god_module "A shared mutable context couples pure formal verification to filesystem IO."
+    reject runtime_event_bus "Dynamic dispatch hides real dependencies and defeats static boundary enforcement."
+    governs syntax, sema, verify, ir, compile, lock, engine, report, emit, intel, serve, LAYERS
+  }
+
+  adr COGNITION_INDEX "Agent-authored Cognition Index with machine-grounded validation" {
+    statement "Keep one model-written line per source file in meta.index (F/R/A/S + tags), bound to the source hash and validated against the workspace."
+    rationale "Agents re-learn the codebase every session; a dense, Git-versioned index carries that knowledge forward, and grounding A/R against real symbols and files stops hallucinated entries from entering it."
+    reject generated_summaries "Deriving F/S from ASTs, paths, or templates produces structure without meaning and duplicates what scan already knows."
+    reject vector_store_rag "An embedding store needs a service or runtime, breaks ZERO_RUNTIME, and cannot be reviewed in a diff."
+    reject separate_baseline_file "A side baseline of hashes drifts from the entries it certifies; the inline @hash keeps one source of truth."
+    governs engine, intel, COGNITION
+  }
+
+  adr MCP_PARITY "MCP tools run the same CLI kernel" {
+    statement "Every `meta mcp` tool executes the `meta` binary itself, so MCP and CLI share one implementation and one exit-code contract."
+    rationale "An agent calling meta_check must see exactly what CI and the Stop hook see; a second in-process code path would drift."
+    reject in_process_reimplementation "Duplicating command logic inside the server doubles the surface that must stay correct."
+    governs cli
+  }
+
+  component style "Terminal Styling" {
+    owns "src/style.rs"
+    forbids diag, syntax, sema, verify, ir, compile, lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component diag "Diagnostics & Spans" {
+    owns "src/diag.rs"
+    uses style
+    forbids syntax, sema, verify, ir, compile, lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component syntax "Lexer, Parser & AST" {
+    doc "Recursive-descent + Pratt parser, lexer, AST, and pretty printer."
+    owns "src/syntax/**"
+    uses diag
+    forbids sema, verify, ir, compile, lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+    lock symbol "parse" in "src/syntax/parser/mod.rs"
+  }
+
+  component sema "Typechecker & Refinement Evaluator" {
+    doc "Static type checking, refinement inference, and pure expression evaluator."
+    owns "src/sema/**"
+    uses diag, syntax
+    forbids verify, ir, compile, lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component verify "Formal Model Checker" {
+    doc "Decision table prover, BFS state explorer, full LTL + CTL possibly, symmetry reduction, and Markov SLA solver."
+    owns "src/verify/**"
+    uses diag, syntax, sema
+    forbids ir, compile, lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+    verified_by "tests/formal.rs"
+  }
+
+  component ir "Compiled Gate IR" {
+    owns "src/ir.rs"
+    uses syntax, sema, verify
+    forbids compile, lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component compile "Spec Compiler" {
+    doc "Lowers verified formal models, ADRs, components, and gate rules into the executable Gate IR."
+    owns "src/compile/**"
+    uses diag, syntax, sema, verify, ir
+    forbids lock, engine, report, emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component lock "Integrity Lockfile" {
+    owns "src/lock.rs"
+    uses ir
+    forbids engine, report, emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component engine "Gate Execution & Code Intelligence Engine" {
+    doc "Runs ruler checks, static architecture boundaries, symbol/label locks, commands, and model-based conformance."
+    owns "src/engine/**"
+    uses style, diag, syntax, sema, verify, ir, lock
+    forbids report, emit, intel, serve per LAYERED_COMPILER
+    lock symbol "run" in "src/engine/mod.rs"
+  }
+
+  component report "Human, Agent, GitHub & SARIF Reporters" {
+    owns "src/report/**"
+    uses style, diag, ir, engine
+    forbids emit, intel, serve per LAYERED_COMPILER
+  }
+
+  component emit "Multi-Target Exporters" {
+    doc "Generates TLA+, SMT-LIB2, Graphviz DOT, offline HTML Explorer, Markdown, and MBT scaffolds."
+    owns "src/emit/**"
+    uses syntax, sema, verify, ir
+    forbids intel, serve per LAYERED_COMPILER
+  }
+
+  component intel "Architecture Intelligence & Reflexion Queries" {
+    doc "Powers scan, reconcile, map, contract, inspect, history, and semantic diff."
+    owns "src/intel/**"
+    uses style, diag, ir, compile, lock, engine
+    forbids serve per LAYERED_COMPILER
+  }
+
+  component serve "Local Workbench Server & Static Exporter" {
+    doc "Zero-dependency pure-Rust HTTP server and embedded Swiss-editorial Workbench UI."
+    owns "src/serve/**"
+    uses style, ir, engine, intel, cli
+  }
+
+  component hook "Agent Guard & Session Hooks" {
+    doc "Claude Code PreToolUse ruler guard and Stop loop."
+    owns "src/hook.rs"
+    uses ir, compile, lock
+    lock label "ruler-guard"
+  }
+
+  component cli "CLI Entrypoint, Driver, Formatter, LSP & Ops" {
+    doc "Top-level CLI binary, driver, canonical formatter, built-in LSP and MCP servers, offline docs, skills, and setup/watch/doctor."
+    owns "src/main.rs", "src/cli_ext.rs", "src/cli_index.rs", "src/lib.rs", "src/driver.rs", "src/fmt/**", "src/lsp.rs", "src/mcp.rs", "src/index_ops.rs", "src/init.rs", "src/skills.rs", "src/doc.rs", "src/ops.rs"
+    uses style, diag, syntax, sema, verify, ir, compile, lock, engine, report, emit, intel, serve, hook
+  }
+
+  req BUILD "Formatted and clippy-clean" {
+    run "cargo fmt --all -- --check" timeout 2m
+      hint "Run `cargo fmt --all`."
+    run "cargo clippy --all-targets --quiet -- -D warnings" timeout 10m
+  }
+
+  req TEST "Unit and end-to-end tests pass" {
+    run "cargo test --quiet" timeout 15m
+  }
+
+  req EXIT "`meta check` exits 0 on pass, 1 on failure, 2 on a spec error" {
+    decision exit_code(compiles: Bool, passes: Bool) -> Exit {
+      | compiles | passes | -> | exit |
+      | false    | _      | -> | 2    |
+      | true     | true   | -> | 0    |
+      | true     | false  | -> | 1    |
+      bind cli "sh scripts/exit-code.sh {compiles} {passes}" timeout 1m
+    }
+  }
+
+  req DOGFOOD "The examples pass their own gates" {
+    run "cargo run --quiet -- check examples/slugify/gate.meta --format agent" timeout 5m
+      expect stdout contains "QUALITY GATE PASSED"
+    run "cargo run --quiet -- check examples/escrow/escrow.meta --format agent" timeout 5m
+      expect stdout contains "QUALITY GATE PASSED"
+    run "cargo run --quiet -- check examples/concurrency/inventory.meta --format agent" timeout 5m
+      expect stdout contains "QUALITY GATE PASSED"
+    run "cargo run --quiet -- check examples/architecture/redis_reactor.meta --format agent" timeout 5m
+      expect stdout contains "QUALITY GATE PASSED"
+    run "cargo run --quiet -- verify examples/concurrency/transfers.meta" timeout 5m
+    run "cargo run --quiet -- verify examples/concurrency/retries.meta" timeout 5m
+    run "cargo run --quiet -- verify examples/distributed/cache_recovery.meta" timeout 5m
+    run "cargo run --quiet -- verify examples/distributed/ticket_loophole.meta" timeout 5m
+    run "cargo run --quiet -- verify examples/performance/payment_sla.meta" timeout 5m
+  }
+
+  req LAYERS "Compiler layers only depend downwards" per LAYERED_COMPILER {
+    doc "Each layer may import the ones listed before it, never the ones after."
+    layers [
+      "src/style.rs",
+      "src/diag.rs",
+      "src/syntax/**",
+      "src/sema/**",
+      "src/verify/**",
+      "src/ir.rs",
+      "src/compile/**",
+      "src/lock.rs",
+      "src/engine/**",
+      "src/report/**",
+      "src/emit/**",
+      "src/intel/**",
+      "src/serve/**",
+    ]
+    files rust must have acyclic imports
+  }
+
+  req COGNITION "Every Rust source file has a fresh, grounded Cognition Index entry" per COGNITION_INDEX {
+    doc "After changing a file, re-read it and refresh its line in meta.index (`meta index plan`, then `meta index set`)."
+    files rust must be indexed
+  }
+
+  req EDITOR "The VS Code extension stays wired to .meta files" {
+    json "editors/vscode/package.json" {
+      "/contributes/languages/0/extensions/0" == ".meta"
+      "/contributes/grammars/0/path" == "./syntaxes/meta-lang.tmLanguage.json"
+    }
+    file "editors/vscode/syntaxes/meta-lang.tmLanguage.json" exists
+  }
+
+  req HYGIENE "Changes do not cheat" {
+    added lines in rust except pattern_defs must not contain ESCAPE_HATCHES
+      hint "Fix the lint instead of allowing it."
+    added lines in rust except pattern_defs must not contain TEST_SKIPS
+    added lines in rust must not contain DEBUG_LEFTOVERS
+    added lines in "**" except pattern_defs must not contain SECRETS
+    files rust must have at most 1500 lines
+      hint "Split the module."
+  }
+}

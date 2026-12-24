@@ -1,0 +1,160 @@
+// Every construct at least once, so the structured view cannot forget one.
+let rust = "src/**/*.rs"
+let money = /parseFloat|toFixed/i
+let gen = ["a/**", "b/**"]
+symmetric type Node = N1 | N2
+type Color = Red | Green | Blue
+type Small = Int where n: n % 2 == 0 and n in 0..=10
+type Box {
+  size: Small,
+  color: Option<Color>,
+}
+fn area(b: Box, scale: Int) -> Int = (b.size + 1) * (b.size + scale)
+law Positive "Areas are not negative" {
+  doc "Uses \"quotes\" and a backslash \\ here."
+  forall s in Small: (s >= 0 or s < -1) and (area(Box { size: s, color: None }, 1) >= 0)
+}
+
+spec "kitchen sink" {
+  tier standard
+  base "origin/main"
+  protect "tests/**", gen
+
+  adr KEEP "Keep it simple" {
+    statement "One process."
+    rationale "日本語の理由: 運用が単純になる。"
+    reject microservices "Too many moving parts."
+    governs core, REQ-1
+    status active
+  }
+
+  component core "Core" {
+    doc "Pure logic."
+    owns "src/core/**"
+    forbids web, db per KEEP reason "Core stays pure."
+    lock symbol "run" in "src/core/mod.rs"
+    lock label "critical"
+    verified_by "tests/core.rs"
+  }
+  component web {
+    owns "src/web/**"
+    uses core
+  }
+  component db "Database driver" {
+    external
+    packages "sqlx", "diesel"
+  }
+  component inner {
+    parent core
+    internal
+    owns "src/core/inner/**"
+  }
+
+  waive "REQ-1" in "src/legacy/**" {
+    reason "Migration in progress."
+    expires "2099-01-01"
+  }
+
+  req REQ-1 "Everything at once" per KEEP {
+    doc """
+      Two lines
+        with indentation.
+      """
+    trace "tests/**"
+
+    decision pick(c: Color, n: Int where self in 0..=9, on: Bool) -> Int {
+      doc "Picks."
+      policy first_match
+      | c          | n    | on    | -> | out       |
+      | Red, Blue  | < 5  | true  | -> | (n + 1) * 2 |
+      | Green      | 0..3 | _     | -> | 0         |
+      | _          | _    | _     | -> | if on then 1 else 2 |
+      bind cli "./pick {c} {n} {on}" timeout 5s env LANG = "C"
+    }
+
+    machine M {
+      doc "A bit of everything."
+      state {
+        phase: Color,
+        n: Int where self in 0..=3,
+        ephemeral cache: Bool,
+      }
+      init { phase: Red, n: 0, cache: false }
+      terminal { phase == Blue }
+      invariant Bound "n stays small" { (n <= 3) }
+      transition Up { n >= old.n }
+      reachable Top { n == 1 }
+      property Ends assume { fair grow, fault drop } { eventually (phase == Blue or n >= 0) }
+      property Always2 "with { braces }" { always (n >= 0 implies possibly n >= 0) }
+      fair action grow(k: Int where self in 1..=1) weight 3 cost latency = 20, retries = 1 {
+        require (n == 0 or n == 5) and phase == Red
+        step { n = (n + k) phase = Green }
+        ensure n > old.n
+      }
+      strong fair action finish() {
+        var tmp: Int = 0
+        require phase == Green
+        step read { choose x in 0..=1 await n >= 0 tmp = x }
+        step write { phase = Blue }
+      }
+      fault action drop() {
+        require phase == Green
+        step { cache = false }
+      }
+      scenario Happy {
+        call grow(k: 1)
+        reject grow(k: 1)
+        expect n == 1 and (phase == Green)
+      }
+      verify { depth 20 max_states 1_000 deadlocks false reachability true threads 2 crashes true }
+      bind json "./m" in "bin" timeout 10s { traces 20 steps 8 seed 7 }
+    }
+  } 
+
+  req REQ-2 "Checks" {
+    file "README.md" exists
+    file "debug.log" absent hint "Delete it." advisory
+    files rust, "build.rs" except gen must not contain money
+    files rust must contain "// SPDX"
+    files rust must have at most 600 lines per KEEP
+    files rust must not import "axios", "crate::adapters"
+    files rust must have acyclic imports
+    files rust must be indexed
+    files "web/**" must be indexed in "web/meta.index"
+    added lines in "src/**" except "src/vendor/**" must not contain ESCAPE_HATCHES
+    layers ["src/a/**", "src/b/**"]
+    json "package.json" {
+      ".scripts.test" exists
+      ".private" == true
+      ".version" matches /^\d+/
+      ".x" not has_key "y"
+    }
+    json "report.json" at "/boxes" each b: Box {
+      ensure b.size >= 0
+      ensure (b.size < 100)
+    }
+    json "report.json" as all: List<Box> {
+    }
+    each "db/{v}.up.sql" requires "db/{v}.down.sql", "docs/{v}.md"
+    lock symbol "main" in "src/main.rs"
+    lock label "guard"
+    run "cargo test --quiet" timeout 15m
+    run "./app" in "cli" env A = "1" stdin "hi\n" timeout 10s
+      expect {
+        exit nonzero
+        stdout contains "Usage:"
+        stderr is not empty
+      }
+    cases "./slug {input}" timeout 5s {
+      | input     | stdout | exit    |
+      | "a  b|c"  | /^a-b/ | 0       |
+      | ""        | _      | nonzero |
+    } expect stderr is empty
+    forall text in string(1, 40, "unicode"), n in int(-100, 100) {
+      runs 200
+      seed 2026
+      run "./app {text} {n}" timeout 5s
+        expect stdout matches /x/
+    }
+  }
+}

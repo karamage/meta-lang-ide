@@ -1,0 +1,51 @@
+// An order is paid, and then... nothing says it must ever ship.
+
+type Order = Cart | Paid | Packed | Shipped | Cancelled
+
+spec fulfilment {
+  machine Fulfilment {
+    state {
+      order: Order,
+    }
+
+    init {
+      order: Cart,
+    }
+
+    terminal {
+      order in [Shipped, Cancelled]
+    }
+
+    property PaidOrdersArrive "Whoever pays gets the goods, or a cancellation" {
+      order == Paid leads_to order in [Shipped, Cancelled]
+    }
+
+    action pay() {
+      require order == Cart
+      step {
+        order = Paid
+      }
+    }
+
+    fair action pack() {
+      require order == Paid
+      step {
+        order = Packed
+      }
+    }
+
+    action ship() {
+      require order == Packed
+      step {
+        order = Shipped
+      }
+    }
+
+    action cancel() {
+      require order in [Cart, Paid]
+      step {
+        order = Cancelled
+      }
+    }
+  }
+}

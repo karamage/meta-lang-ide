@@ -1,0 +1,25 @@
+// The pricing rules must not know about the web framework.
+// Open src/domain/price.ts: somebody took a shortcut.
+
+spec boundaries {
+  adr PURE_DOMAIN "The domain layer stays free of I/O" {
+    statement "Pricing rules are plain functions."
+    rationale "They are checked against the decision tables without starting a server."
+    reject inject_request "Passing the request object down couples prices to HTTP."
+    governs domain
+  }
+
+  component domain "Pricing rules" {
+    owns "src/domain/**"
+    forbids web per PURE_DOMAIN reason "Prices must not depend on the current request."
+  }
+
+  component web "HTTP layer" {
+    owns "src/web/**"
+    uses domain
+  }
+
+  req ARCH-1 "Source files stay small enough to review" {
+    files "src/**/*.ts" must have at most 200 lines
+  }
+}

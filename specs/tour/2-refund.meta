@@ -1,0 +1,20 @@
+// Two teams each added a row to the refund policy. Both look reasonable.
+
+type Reason = Damaged | Late | ChangedMind
+
+spec refunds {
+  decision refund_percent(reason: Reason, days: Int where self in 0..=60) -> Int {
+    doc "Percent of the price we give back."
+    | reason      | days    | -> | percent |
+    | Damaged     | _       | -> | 100     |
+    | Late        | 0..=30  | -> | 50      |
+    | Late        | 30..=60 | -> | 20      |
+    | ChangedMind | <= 14   | -> | 100     |
+    | ChangedMind | > 14    | -> | 0       |
+  }
+
+  law WaitingNeverPays "A later request never gets more money back" {
+    forall r in Reason, a in 0..=60, b in 0..=60:
+      a <= b implies refund_percent(r, a) >= refund_percent(r, b)
+  }
+}
