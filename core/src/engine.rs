@@ -372,9 +372,9 @@ fn format(text: &str) -> Res {
     }
 }
 
-/// The syntax tree without positions or comments. `meta fmt` 0.3.1 drops the
-/// parentheses of `(eventually p) or q`, which then parses as
-/// `eventually (p or q)`; comparing trees catches that and anything like it.
+/// The syntax tree without positions or comments. Up to 0.3.1 `meta fmt` could
+/// drop parentheses that carried meaning; comparing trees makes sure that a
+/// mistake of that kind never reaches the file.
 fn skeleton(text: &str) -> String {
     let mut file = parse(text).file;
     file.comments.clear();

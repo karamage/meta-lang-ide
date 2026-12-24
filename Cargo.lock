@@ -353,8 +353,8 @@ dependencies = [
 
 [[package]]
 name = "meta-lang"
-version = "0.3.1"
-source = "git+https://github.com/karamage/meta-lang?tag=v0.3.1#4735792fcc2026d237c56f57e86cbc9f95f93bc0"
+version = "0.3.2"
+source = "git+https://github.com/karamage/meta-lang?rev=41d4869d03c74e6ad31776ff90c1c371e89cb69a#41d4869d03c74e6ad31776ff90c1c371e89cb69a"
 dependencies = [
  "anstyle",
  "clap",

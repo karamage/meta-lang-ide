@@ -345,13 +345,25 @@ fn formatting_never_changes_the_meaning() {
     let fmt =
         |p: &str| engine::dispatch(Path::new("."), &json!({ "op": "format", "text": spec(p) }));
     assert!(fmt("eventually (c == B or c == D)").get("ok").is_some());
-    // meta fmt 0.3.1 turns this failing property into a passing one.
-    let v = fmt("(eventually c == B) or c == D");
-    assert!(
-        v["error"]
-            .as_str()
-            .unwrap()
-            .contains("change what this spec means"),
-        "{v}"
-    );
+    // meta fmt 0.3.1 dropped these parentheses, and the property verified.
+    for (p, want) in [
+        (
+            "(eventually c == B) or c == D",
+            "(eventually c == B) or c == D",
+        ),
+        (
+            "(c == A or c == B) and eventually c == D",
+            "((c == A) or (c == B)) and eventually c == D",
+        ),
+        (
+            "always ((c == A implies c == B) implies c == D)",
+            "always ((c == A) implies (c == B)) implies (c == D)",
+        ),
+    ] {
+        let v = fmt(p);
+        assert!(
+            v["ok"].as_str().is_some_and(|out| out.contains(want)),
+            "{v}"
+        );
+    }
 }
